@@ -1,0 +1,6 @@
+LocalAgentDesk
+Based in part on ZCode. Copyright 2026 Z.AI Co., Ltd.
+Upstream: https://github.com/zai-org/ZCode
+LocalAgentDesk contains modified source and independently developed components.
+Upstream's name and attribution are retained here; this project is not an official upstream release.
+Additional notices: public/THIRD_PARTY_NOTICES.txt.

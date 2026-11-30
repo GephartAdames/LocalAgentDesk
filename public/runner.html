@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>测试任务 · LocalAgentDesk</title>
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/workbench.css">
+  <link rel="stylesheet" href="/runner.css">
+  <script type="module" src="/workbench-shell.js"></script>
+</head>
+<body class="runner">
+<header class="wb-appbar">
+  <nav class="wb-nav" aria-label="工作台导航" data-page="runner">
+    <a href="/" class="wb-brand" aria-label="LocalAgentDesk 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="studio-glyph" focusable="false"><use href="/assets/material-symbols.svg#terminal"></use></svg>
+      </span>
+      <span>LocalAgentDesk</span>
+    </a>
+  </nav>
+  <div class="wb-actions">
+    <button class="wb-secondary" id="toggle-theme" type="button">切换主题</button>
+    <button class="wb-primary" type="button" id="new-task"><span aria-hidden="true">＋</span> 新建任务</button>
+  </div>
+</header>
+<main class="wb-page">
+  <div class="wb-page-head">
+    <h1 class="wb-title">测试任务</h1>
+    <span id="engine" class="badge" role="status">连接中…</span>
+  </div>
+  <p id="theme-error" role="alert" hidden></p>
+  <nav class="view-tabs" role="tablist" aria-label="测试任务视图">
+    <button role="tab" data-view="tasks" aria-selected="true">任务</button>
+    <button role="tab" data-view="config" aria-selected="false">配置</button>
+  </nav>
+  <section data-view="tasks">
+    <h2>任务列表</h2>
+    <div class="list" id="task-list"><p class="dim">加载中…</p></div>
+  </section>
+
+  <section data-view="new" class="hidden">
+    <h2>新建测试任务</h2>
+    <form id="task-form">
+      <label for="task-title">任务标题</label>
+      <input id="task-title" name="title" required placeholder="例如：订单应用首版闭环">
+      <label for="task-goal">任务目标</label>
+      <textarea id="task-goal" name="goal" required placeholder="说明要验证的业务范围与重点"></textarea>
+      <div class="form-group" role="group" aria-labelledby="execution-heading">
+        <h3 id="execution-heading">执行设置</h3>
+        <div class="row">
+          <div>
+            <label for="task-mode">任务模式</label>
+            <select id="task-mode" name="mode">
+              <option value="generate">根据需求生成用例并执行</option>
+              <option value="regression">使用既有资产回归</option>
+            </select>
+          </div>
+          <div>
+            <label for="review-agent-select">执行前审核</label>
+            <select id="review-agent-select" name="reviewAgentId" aria-describedby="review-agent-hint"><option value="">直接执行</option></select>
+            <p class="hint" id="review-agent-hint" role="status"></p>
+          </div>
+        </div>
+        <div id="source-task-field" hidden>
+          <label for="source-task-id">回归来源任务 ID</label>
+          <input id="source-task-id" name="reuseFromTaskId" list="source-task-options" autocomplete="off">
+          <datalist id="source-task-options"></datalist>
+        </div>
+        <div class="row">
+          <div>
+            <label for="env-select">目标环境</label>
+            <select name="environmentId" id="env-select"></select>
+          </div>
+          <div>
+            <label for="account-select">测试账号</label>
+            <select name="accountId" id="account-select"></select>
+          </div>
+        </div>
+        <div class="permissions-grid">
+          <div>
+            <label for="executors">执行器</label>
+            <select name="executors" multiple size="3" id="executors">
+              <option value="api" selected>API</option>
+              <option value="ui" selected>Web UI</option>
+              <option value="mobile">手机真机</option>
+            </select>
+          </div>
+          <div>
+            <label for="write-permission">允许业务写入</label>
+            <select id="write-permission" name="allowedWrites"><option value="true">允许</option><option value="false">不允许</option></select>
+          </div>
+          <div>
+            <label for="cleanup-mode">清理策略</label>
+            <select name="cleanupMode" id="cleanup-mode">
+              <option value="always">总是清理</option>
+              <option value="success">仅成功时清理</option>
+              <option value="never">不清理</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-group" role="group" aria-labelledby="materials-heading">
+        <h3 id="materials-heading">需求材料</h3>
+        <label for="task-materialPaths">文件路径（每行一个绝对路径）</label>
+        <textarea id="task-materialPaths" name="materialPaths" placeholder="/path/to/requirements.md"></textarea>
+        <label for="task-materialText">或直接粘贴需求文本</label>
+        <textarea id="task-materialText" name="materialText" placeholder="粘贴需求 / 接口说明"></textarea>
+      </div>
+      <div class="form-group" role="group" aria-labelledby="budget-heading">
+        <h3 id="budget-heading">版本与预算</h3>
+        <div class="row">
+          <div><label for="task-appVersion">应用版本</label><input id="task-appVersion" name="appVersion" placeholder="1.4.0"></div>
+          <div><label for="task-codeCommit">代码提交</label><input id="task-codeCommit" name="codeCommit" placeholder="可选"></div>
+        </div>
+        <div class="row">
+          <div><label for="task-maxModelCalls">模型调用预算</label><input id="task-maxModelCalls" name="maxModelCalls" type="number" value="30" min="1"></div>
+          <div><label for="task-maxAttempts">执行次数预算</label><input id="task-maxAttempts" name="maxAttempts" type="number" value="30" min="1"></div>
+          <div><label for="task-maxRepairs">修复次数预算</label><input id="task-maxRepairs" name="maxRepairs" type="number" value="3" min="0"></div>
+          <div><label for="task-maxWallClockMinutes">时间预算（分钟）</label><input id="task-maxWallClockMinutes" name="maxWallClockMinutes" type="number" value="25" min="1"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="primary" type="submit">创建并启动</button>
+        <span class="hint" id="create-hint"></span>
+      </div>
+    </form>
+  </section>
+
+  <section data-view="detail" class="hidden">
+    <h2 id="detail-title">任务详情</h2>
+    <div id="detail-meta" class="dim"></div>
+    <div class="metrics" id="detail-metrics"></div>
+    <div id="detail-stage" class="hint"></div>
+    <div id="review-detail" class="review-panel" hidden>
+      <h2>Codex 辅助审核</h2>
+      <p><strong id="review-status"></strong></p>
+      <p id="review-meta" class="dim"></p>
+      <p id="review-summary"></p>
+      <div class="review-actions">
+        <a id="review-board-link" href="/collaboration.html">查看本任务的送审记录</a>
+        <button class="primary" type="button" id="confirm-review" hidden>确认执行此版本</button>
+        <button class="ghost" type="button" id="renew-review" hidden>重新发起审核</button>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="ghost" data-action="pause" type="button">暂停</button>
+      <button class="ghost" data-action="resume" type="button">继续</button>
+      <button class="ghost" data-action="cancel" type="button">取消</button>
+      <button class="ghost" data-action="report" type="button">查看报告</button>
+      <button class="ghost" data-action="export" type="button">导出 JSON</button>
+    </div>
+  </section>
+
+  <section data-view="detail" class="hidden">
+    <h2>人工处理</h2>
+    <div id="interactions"><p class="dim">没有待处理项</p></div>
+  </section>
+
+  <section data-view="detail" class="hidden">
+    <h2>阶段、用例与证据</h2>
+    <div class="tabs" role="tablist" id="detail-tabs">
+      <button data-dtab="cases" aria-selected="true">用例</button>
+      <button data-dtab="events" aria-selected="false">事件</button>
+      <button data-dtab="evidence" aria-selected="false">证据</button>
+      <button data-dtab="rules" aria-selected="false">规则</button>
+      <button data-dtab="writes" aria-selected="false">外部写入与清理</button>
+    </div>
+    <div id="tab-cases"></div>
+    <div id="tab-events" class="hidden"></div>
+    <div id="tab-evidence" class="hidden"></div>
+    <div id="tab-rules" class="hidden"></div>
+    <div id="tab-writes" class="hidden"></div>
+  </section>
+
+  <section data-view="config" class="hidden">
+    <h2>模型服务</h2>
+    <form id="model-form">
+      <div class="row">
+        <div><label for="model-apiBackend">API 协议</label><select id="model-apiBackend" name="apiBackend"><option value="chat_completions">OpenAI Chat Completions</option><option value="anthropic_messages">Anthropic Messages</option></select></div>
+        <div><label for="model-baseUrl">Base URL</label><input id="model-baseUrl" name="baseUrl" placeholder="http://127.0.0.1:11434/v1"></div>
+        <div><label for="model-model">模型 ID</label><input id="model-model" name="model" placeholder="deepseek-v4.1-flash"></div>
+      </div>
+      <div class="row">
+        <div><label for="model-apiKey">API Key（留空表示不修改）</label><input id="model-apiKey" name="apiKey" type="password" autocomplete="off"></div>
+        <div><label for="model-timeoutMs">超时（毫秒）</label><input id="model-timeoutMs" name="timeoutMs" type="number" value="120000"></div>
+        <div><label for="model-maxOutputTokens">最大输出 token</label><input id="model-maxOutputTokens" name="maxOutputTokens" type="number" value="20000"></div>
+      </div>
+      <label for="model-browserExecutable">浏览器可执行文件（留空自动探测）</label>
+      <input id="model-browserExecutable" name="browserExecutable" placeholder="/path/to/chrome">
+      <div class="form-actions">
+        <button class="primary" type="submit">保存模型配置</button>
+        <button class="ghost" type="button" id="test-model">测试连接</button>
+        <span class="hint" id="model-hint"></span>
+      </div>
+    </form>
+  </section>
+
+  <section data-view="config" class="hidden">
+    <h2>目标环境</h2>
+    <form id="env-form">
+      <div class="row">
+        <div><label for="env-name">名称</label><input id="env-name" name="name" required placeholder="order-app"></div>
+        <div><label for="env-baseUrl">UI 根地址（网页必填，手机可空）</label><input id="env-baseUrl" name="baseUrl" placeholder="http://127.0.0.1:4519"></div>
+        <div><label for="env-apiBaseUrl">API 根地址（可留空）</label><input id="env-apiBaseUrl" name="apiBaseUrl" placeholder="同 UI 地址"></div>
+        <div id="env-web-auth"><label for="env-auth">网页认证方式</label><select id="env-auth" name="webAuth"><option value="none">无</option><option value="basic">HTTP Basic（测试账号）</option></select></div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="env-platform">平台</label>
+          <select id="env-platform" name="platform">
+            <option value="web">Web</option>
+            <option value="android">Android 真机</option>
+            <option value="ios">iPhone 真机</option>
+          </select>
+        </div>
+        <div><label for="env-deviceId">设备 ID</label><input id="env-deviceId" name="deviceId" placeholder="adb serial / UDID"></div>
+        <div><label for="env-miniProgramName">小程序名称</label><input id="env-miniProgramName" name="miniProgramName" placeholder="可选"></div>
+        <div>
+          <label for="env-entryMode">进入方式</label>
+          <select id="env-entryMode" name="entryMode">
+            <option value="manual">人工打开</option>
+            <option value="auto">尝试自动进入</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label for="env-appVersion">应用版本</label><input id="env-appVersion" name="appVersion" placeholder="1.4.0"></div>
+        <div><label for="env-healthPath">健康检查路径</label><input id="env-healthPath" name="healthPath" value="/healthz"></div>
+      </div>
+      <div class="form-actions">
+        <button class="primary" type="submit">保存环境</button>
+        <button class="ghost" type="button" id="mobile-preflight">检查真机环境</button>
+        <span class="hint" id="env-hint"></span>
+      </div>
+    </form>
+    <h2>测试账号</h2>
+    <form id="account-form">
+      <div class="row">
+        <div><label for="account-env">环境</label><select name="environmentId" id="account-env"></select></div>
+        <div><label for="account-username">用户名</label><input id="account-username" name="username" required></div>
+        <div><label for="account-password">密码</label><input id="account-password" name="password" type="password" autocomplete="off"></div>
+        <div><label for="account-role">角色</label><input id="account-role" name="role" value="user"></div>
+      </div>
+      <div class="form-actions">
+        <button class="primary" type="submit">保存账号</button>
+        <span class="hint" id="account-hint"></span>
+      </div>
+    </form>
+    <div id="config-lists"></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="/runner.js"></script>
+</body>
+</html>

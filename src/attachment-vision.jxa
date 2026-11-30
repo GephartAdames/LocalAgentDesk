@@ -1,0 +1,70 @@
+// macOS Vision 和 PDFKit 均在本机运行。OCR 的空返回值须作为失败回传。
+ObjC.import('Vision');
+ObjC.import('PDFKit');
+ObjC.import('AppKit');
+
+function recognize(handler) {
+  const request = $.VNRecognizeTextRequest.alloc.init;
+  request.recognitionLevel = 0;
+  request.recognitionLanguages = $(['zh-Hans', 'en-US']);
+  request.usesLanguageCorrection = true;
+  if (!handler.performRequestsError($([request]), Ref())) throw new Error('无法解码或识别该图');
+  const words = [];
+  const results = request.results;
+  for (let i = 0; i < results.count; i++) {
+    const best = results.objectAtIndex(i).topCandidates(1).firstObject;
+    if (best) words.push(ObjC.unwrap(best.string));
+  }
+  const text = words.join('\n').trim();
+  if (!text) throw new Error('未识别到文字');
+  return text;
+}
+function imageResult(id, label, handler) {
+  try {
+    return {id, label, status:'ready', text:recognize(handler())};
+  } catch (e) {
+    return {id, label, status:'failed', error:String(e.message || e)};
+  }
+}
+function run(args) {
+  const url = $.NSURL.fileURLWithPath(args[1]);
+  if (args[0] === 'image') {
+    return JSON.stringify(imageResult(args[2],args[3],()=>$.VNImageRequestHandler.alloc.initWithURLOptions(url,$({}))));
+  }
+  if (args[0] === 'image-readable') {
+    const bitmap = $.NSBitmapImageRep.imageRepWithData($.NSData.dataWithContentsOfURL(url));
+    return JSON.stringify(!!bitmap && bitmap.pixelsWide > 0 && bitmap.pixelsHigh > 0);
+  }
+  const pdf = $.PDFDocument.alloc.initWithURL(url);
+  if (!pdf || !pdf.pageCount || pdf.isLocked) throw new Error('PDF 为空、文件损坏或需要密码');
+  if (pdf.pageCount > 200) throw new Error('单次预览最多 200 页，请拆分 PDF 后添加');
+  if (args[0] === 'pdf-raster') {
+    const number = Number(args[2]);
+    if (!Number.isInteger(number) || number < 1 || number > pdf.pageCount)
+      throw new Error('找不到该扫描页');
+    const page = pdf.pageAtIndex(number - 1);
+    const thumb = page.thumbnailOfSizeForBox({width:1800,height:2200}, 0);
+    const bitmap = $.NSBitmapImageRep.imageRepWithData(thumb.TIFFRepresentation);
+    const png = bitmap.representationUsingTypeProperties($.NSBitmapImageFileTypePNG, $({}));
+    if (!png || !png.writeToFileAtomically($(args[3]), true))
+      throw new Error('无法读取该扫描页图像');
+    return JSON.stringify(true);
+  }
+  if (args[0] !== 'pdf-pages') throw new Error('不支持的附件读取模式');
+  const selected = args[2] || '', sections = [], scans = [];
+  let chars = 0;
+  for (let i = 0; i < pdf.pageCount; i++) {
+    const number = i + 1;
+    if (selected && selected !== 'page-' + number) continue;
+    const content = (ObjC.unwrap(pdf.pageAtIndex(i).string) || '').trim();
+    if (content) {
+      chars += content.length;
+      if (chars > 180000) throw new Error('可读内容过长，请拆分后添加');
+      sections.push('第 ' + number + ' 页\n' + content);
+    } else {
+      scans.push(number);
+    }
+  }
+  if (selected && !scans.length) throw new Error('找不到该扫描页');
+  return JSON.stringify({text:sections.join('\n\n'), scans:scans});
+}

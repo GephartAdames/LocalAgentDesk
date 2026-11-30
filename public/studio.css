@@ -1,0 +1,149 @@
+/* Desktop palette and controls from the Stitch LocalAgentDesk macOS workbench. */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --ui-font-size: 14px;
+  --text-ui-xl: calc(var(--ui-font-size) + 4px);
+  --text-ui-lg: calc(var(--ui-font-size) + 2px);
+  --text-ui-base: var(--ui-font-size);
+  --text-ui-caption: calc(var(--ui-font-size) - 1px);
+  --text-ui-sm: calc(var(--ui-font-size) - 2px);
+  --text-ui-title: 27px;
+  --text-mobile-input-safe: 16px;
+  --radius-card: 12px;
+  --radius-control: 9px;
+  --text-invert: #f8fafc;
+  --on-accent: #fff;
+  --ok-ink: #047857;
+  --danger-ink: #b42318;
+  --warning-ink: #85520b;
+  --shadow-floating: 0 12px 28px -8px rgba(0, 0, 0, 0.1), 0 6px 12px -8px rgba(0, 0, 0, 0.05);
+  --accent: #0071e3;
+  --accent-ink: #0063c7;
+  --accent-soft: #e8f1fe;
+  --accent-line: #c0d9f7;
+  --text: #1d1d1f;
+  --text-2: #505660;
+  --text-3: #656a74;
+  --glass-window: #f7f8fa;
+  --glass-sidebar: #f2f3f6;
+  --glass-surface: #fff;
+  --glass-raised: #f4f5f8;
+  --glass-input: #fff;
+  --line: #e1e3e9;
+  --line-strong: #cdd1d9;
+  --hover: #e9ecf2;
+  --active-fill: #e7eaf0;
+  --sidebar-width: 235px;
+  --titlebar-height: 32px;
+  --studio-gutter: clamp(16px, 2.4vw, 40px);
+}
+body:is([data-ds-dark-theme], [data-dark]) {
+  color-scheme: dark;
+  --text-invert: #0b0d11;
+  --on-accent: var(--text-invert);
+  --ok-ink: #6ee7b7;
+  --danger-ink: #fca5a5;
+  --warning-ink: #eac281;
+  --shadow-floating: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+  --accent: #66aaff;
+  --accent-ink: #88bbff;
+  --accent-soft: #1e314a;
+  --accent-line: #314e73;
+  --text: #e8e9ec;
+  --text-2: #bbc0ca;
+  --text-3: #979eab;
+  --glass-window: #191b20;
+  --glass-sidebar: #202228;
+  --glass-surface: #24272d;
+  --glass-raised: #2a2d35;
+  --glass-input: #252830;
+  --line: #373b44;
+  --line-strong: #4e5360;
+  --hover: #323642;
+  --active-fill: #303643;
+}
+@media (max-width: 1150px) { :root { --text-ui-title: 25px; } }
+@media (max-width: 720px) { :root { --text-ui-title: 22px; } }
+body {
+  --nav-selected-bg: color-mix(in srgb, var(--accent) 10%, transparent);
+  --nav-selected-text: var(--accent-ink);
+  font: 400 var(--text-ui-base)/1.6 var(--font-sans);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.welcome h2, .wb-title {
+  font-size: var(--text-ui-title);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.studio-sidebar .brand-name, .wb-brand {
+  font-size: var(--text-ui-lg);
+  letter-spacing: -.035em;
+  font-weight: 650;
+}
+.studio-sidebar .brand-mark, .wb-brand .brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--text-invert);
+  box-shadow: none;
+}
+.studio-sidebar .brand-mark > :first-child, .wb-brand .brand-mark svg {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+body, body[data-ds-dark-theme], .app-frame, .center {background:var(--glass-window)}
+.app-titlebar {background:var(--glass-sidebar); backdrop-filter:none}
+.studio-glyph {display:inline-block; vertical-align:middle; color:inherit; fill:currentColor; flex:none}
+
+.conversation-welcome {
+  flex-direction: row;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px;
+}
+.studio-app-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(150deg, #2d8cf2, #1559b4);
+  color: white;
+}
+.studio-app-symbol svg { width: 26px; height: 26px; }
+.conversation-welcome h2 { margin: 0; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sidebar-opener {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  background: var(--glass-window);
+}
+/* 给收起侧栏时的展开按钮留出首条消息的阅读空间。 */
+.sidebar-opener:not([hidden]) ~ .messages-scroll .messages { padding-top: 44px; }
+.activity-details {
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--accent-ink);
+}
+.activity-details:hover { background: var(--accent-soft); }

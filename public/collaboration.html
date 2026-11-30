@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>协作记录 · LocalAgentDesk</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/workbench.css" />
+    <link rel="stylesheet" href="/collaboration.css" />
+    <script type="module" src="/workbench-shell.js"></script>
+    <script defer src="/collaboration.js"></script>
+  </head>
+  <body class="board">
+    <header class="wb-appbar">
+      <nav class="wb-nav" aria-label="工作台导航" data-page="collaboration">
+        <a href="/" class="wb-brand" aria-label="LocalAgentDesk 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="studio-glyph" focusable="false"><use href="/assets/material-symbols.svg#terminal"></use></svg>
+          </span>
+          <span>LocalAgentDesk</span>
+        </a>
+      </nav>
+      <div class="wb-actions">
+        <button class="wb-primary" id="reload-list" type="button" aria-label="刷新协作记录">刷新记录</button>
+      </div>
+    </header>
+    <main class="wb-page">
+      <div class="wb-page-head">
+        <h1 class="wb-title" id="records-heading"><a id="records-link" aria-current="page">协作记录</a></h1>
+      </div>
+      <p id="list-error" class="error" role="alert" hidden></p>
+      <div class="layout list-only" id="layout">
+        <nav class="rail" id="items" aria-label="协作记录列表"><p class="muted">正在读取记录…</p></nav>
+        <section id="record-content" hidden>
+          <p id="detail-status" role="status" hidden></p>
+          <button id="retry-detail" type="button" hidden>重新读取详情</button>
+          <article id="detail" hidden>
+            <div class="detail-head">
+              <div>
+                <span id="kind" class="detail-kind"></span>
+                <h2 id="detail-title"></h2>
+                <p id="identity"></p>
+              </div>
+              <button id="reload-detail" type="button">刷新详情</button>
+            </div>
+            <div class="work-panes" id="task-panes">
+              <div class="work-column" id="review-column">
+                <section class="panel">
+                  <div class="heading">
+                    <h2>Codex 审核回执</h2>
+                    <span id="phase" class="pill"></span>
+                  </div>
+                  <div id="receipt" aria-live="polite"></div>
+                  <div id="open-thread-panel" hidden>
+                    <button type="button" id="open-thread">在 Codex 打开原会话</button>
+                    <p id="open-thread-status" aria-live="polite" class="muted" hidden></p>
+                  </div>
+                  <a id="runner-link" class="button" hidden>返回执行器查看并确认</a>
+                </section>
+                <section class="panel">
+                  <div class="heading">
+                    <h2>送审内容</h2>
+                    <span id="revision" class="pill"></span>
+                  </div>
+                  <p id="address" class="muted wrap"></p>
+                  <pre id="preview"></pre>
+                  <div id="compose">
+                    <label
+                      >补充测试说明（可选）<textarea
+                        id="note"
+                        maxlength="1000"
+                        rows="3"
+                        placeholder="只填写可分享的合成测试信息"
+                      ></textarea>
+                    </label>
+                    <p class="muted">
+                      确认后，以上摘要和补充说明将作为 CLI 参数送入所选 Codex
+                      桌面会话，并保留在会话历史中。请勿填写凭据或业务秘密。
+                    </p>
+                    <button class="wb-primary" id="send" type="button">确认发送给 Codex</button>
+                  </div>
+                  <p class="error" id="action-error" role="alert" hidden></p>
+                </section>
+                <section class="panel" id="history-panel" hidden>
+                  <h2>冻结历史</h2>
+                  <div id="history"></div>
+                </section>
+              </div>
+              <div class="work-column" id="execution-column" hidden>
+                <section class="panel" aria-labelledby="activity-heading">
+                  <div class="heading">
+                    <h2 id="activity-heading">历史执行记录</h2>
+                  </div>
+                  <p id="activity-status" class="muted" role="status"></p>
+                  <p id="activity-limit" class="muted" hidden></p>
+                  <div id="activity-list"></div>
+                </section>
+                <section class="panel" id="observation" hidden>
+                  <div class="heading">
+                    <h2>桌面会话事件</h2>
+                  </div>
+                  <p id="target" class="muted wrap"></p>
+                  <h3 id="frozen-heading">已冻结的事件</h3>
+                  <div id="frozen-events"></div>
+                </section>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+.execution-tools .tool-card {
+  border-color: var(--line);
+  border-radius: 10px;
+  background: var(--glass-surface);
+}
+
+.execution-tools .tool-card summary {
+  gap: 8px;
+  padding: 9px 12px;
+  font-size: var(--text-ui-caption);
+  line-height: 1.4;
+}
+
+.execution-tools .tool-card summary:hover { background: var(--hover); }
+.execution-tools .tool-card .tool-title { font-weight: 550; }
+.execution-tools .tool-card .tool-status { font-size: var(--text-ui-sm); }
+.execution-tools .tool-card[data-status="failed"] .tool-status { color: var(--danger-ink); }
+.execution-tools .tool-card summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 0 2px;
+  border-inline-end: 1.5px solid var(--text-3);
+  border-block-end: 1.5px solid var(--text-3);
+  transform: rotate(-45deg);
+}
+.execution-tools .tool-card[open] summary::after { transform: translateY(-1px) rotate(45deg); }
+
+.execution-tools .tool-fields:not(:empty) {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+.execution-tools .tool-field + .tool-field { margin-top: 10px; }
+.execution-tools .tool-field-label {
+  margin-bottom: 3px;
+  font-size: var(--text-ui-sm);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.execution-tools .tool-field pre {
+  box-sizing: border-box;
+  max-height: min(24vh, 200px);
+  padding: 0;
+  border: 0;
+  line-height: 1.55;
+  font-size: var(--text-ui-sm);
+  color: var(--text);
+  scrollbar-width: thin;
+}
+.execution-tools .tool-field[data-field="command"] pre,
+.execution-tools .tool-field[data-field="edits"] pre,
+.execution-tools .tool-field[data-field="content"] pre,
+.execution-tools .tool-field[data-field="output"] pre {
+  padding: 7px 9px;
+  border-radius: 5px;
+  background: var(--glass-raised);
+}
+.execution-tools .tool-field[data-field="description"] pre {
+  font-family: var(--font-sans);
+  color: var(--text-2);
+}
+.execution-tools .tool-card[data-status="failed"] [data-field="output"] pre {
+  color: var(--danger-ink);
+}

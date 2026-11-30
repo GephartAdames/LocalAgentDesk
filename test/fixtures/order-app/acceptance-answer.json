@@ -1,0 +1,37 @@
+{
+  "note": "验收答案：仅验收脚本读取。runner 与模型均不读取本文件；缺陷必须由需求材料驱动发现。",
+  "appVersion": "1.4.0-order-app",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "server.ts /api/orders POST：product.stock > 0 && quantity > product.stock 分支",
+      "rule": "R-STOCK-PARTIAL",
+      "description": "库存大于 0 但不足以满足数量时仍返回 200 OK 并创建订单（应返回 409 INSUFFICIENT_STOCK 且不创建订单）",
+      "expectedCaseConclusion": "failed",
+      "trigger": { "sku": "SKU-LOW", "quantity": 5 }
+    }
+  ],
+  "controls": [
+    {
+      "id": "C1",
+      "description": "SKU-NONE（库存 0）下单被正确拒绝",
+      "expectedCaseConclusion": "passed",
+      "trigger": { "sku": "SKU-NONE", "quantity": 1 }
+    },
+    {
+      "id": "C2",
+      "description": "库存充足的下单成功并生成订单",
+      "expectedCaseConclusion": "passed",
+      "trigger": { "sku": "SKU-RICH", "quantity": 2 }
+    }
+  ],
+  "humanPoint": {
+    "kind": "captcha",
+    "code": "246810",
+    "description": "短信验证码 246810 只能从短信（响应 hint）读取，必须在同一入口人工输入"
+  },
+  "accounts": {
+    "buyer": "buyer / buyer-pass（role=user，不能删除订单）",
+    "admin": "admin / admin-pass（role=admin，可删除订单用于清理）"
+  }
+}

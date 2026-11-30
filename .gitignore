@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.runtime/
+.data/
+.localagent/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+*.log
+.DS_Store
+__pycache__/
+.evidence/

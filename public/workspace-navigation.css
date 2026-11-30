@@ -1,0 +1,169 @@
+/* Sidebar of the Stitch desktop workbench. Keep navigation visible while its folders scroll. */
+.studio-sidebar {
+  padding: 17px 12px 10px;
+  background: var(--glass-sidebar);
+}
+
+.studio-sidebar .brand-row { padding: 0 5px; margin-bottom: 20px; }
+.studio-sidebar .brand { gap: 10px; }
+.studio-sidebar .sidebar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.studio-sidebar .section-heading {
+  min-height: 24px;
+  margin: 0 0 5px;
+  padding: 0 8px;
+  font-size: 11px;
+  letter-spacing: .03em;
+  color: var(--text-2);
+}
+.primary-nav { display: grid; gap: 2px; }
+.primary-nav .route-button {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: var(--text-2);
+  text-align: left;
+  font-size: 13px;
+  line-height: 20px;
+}
+.primary-nav [data-icon], .workspace-picker [data-icon] { display: inline-flex; }
+.primary-nav .route-button > [data-icon] { flex: none; width: 18px; height: 18px; }
+.route-button:hover, .workspace-choice:hover, .history-toggle:hover { background: var(--hover); color: var(--text); }
+.chat-nav-row {
+  display: flex;
+  align-items: center;
+  padding-right: 5px;
+  border-radius: 7px;
+  color: var(--nav-selected-text);
+  background: var(--nav-selected-bg);
+}
+.chat-nav-row .route-button { color: inherit; font-weight: 600; }
+.chat-nav-row .icon-button { color: inherit; }
+.studio-sidebar .folder-heading { margin: 13px 0 4px; }
+.studio-sidebar .session-search {
+  flex: none;
+  height: 29px;
+  margin: 8px 0 0;
+  padding-inline: 9px 6px;
+  background: var(--glass-input);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.studio-sidebar .session-search [data-icon] { display: inline-flex; }
+.studio-sidebar .session-search kbd {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-3);
+  font: inherit;
+  line-height: 1.4;
+}
+.studio-sidebar .session-search:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
+.studio-sidebar .session-list { overflow: visible; padding: 0; }
+.studio-sidebar .workspace-row { border-radius: 6px; }
+.studio-sidebar .workspace-row > .project-button { gap: 6px; padding: 6px 5px; color: var(--text-2); }
+.studio-sidebar .project-button.active { background: transparent; color: var(--text); font-weight: 600; }
+.studio-sidebar .project-button:hover { background: var(--hover); }
+.studio-sidebar .workspace-children { margin-left: 14px; }
+.studio-sidebar .session-name { font-size: 12px; }
+.studio-sidebar .session-source { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: var(--text-2); font-weight: 400; }
+.history-toggle { border-radius: 4px; color: var(--accent-ink); padding: 5px 9px; margin: 2px 0; font-size: 11.5px; }
+.studio-sidebar .empty-session { padding: 4px 9px; font-size: 11.5px; }
+.studio-sidebar .sidebar-footer { margin-top: 7px; padding-top: 6px; }
+.studio-sidebar .sidebar-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.studio-sidebar .footer-button {
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 1px;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.studio-sidebar .footer-button [data-icon] { display: inline-flex; }
+.studio-sidebar .footer-button svg { width: 18px; height: 18px; }
+.studio-sidebar .footer-note {
+  margin-top: 6px;
+  padding: 5px 2px 0 5px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+}
+.studio-sidebar .footer-settings { display: flex; align-items: center; gap: 2px; }
+
+.workspace-picker { width: min(440px, calc(100vw - 32px)); }
+.workspace-picker .dialog-header { align-items: center; }
+.workspace-picker .dialog-header h2 { margin: 0; }
+.workspace-choices { padding: 8px; max-height: min(48vh, 360px); overflow: auto; }
+.workspace-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  text-align: left;
+  color: var(--text-2);
+}
+.workspace-choice > svg, .workspace-choice > .material-symbols-rounded { flex: none; }
+.workspace-choice > span:not([aria-hidden]) { flex: 1; min-width: 0; }
+.workspace-choice strong, .workspace-choice small { display: block; overflow-wrap: anywhere; }
+.workspace-choice strong { font-size: 13px; font-weight: 550; color: var(--text); }
+.workspace-choice small { margin-top: 2px; font-size: 11.5px; color: var(--text-2); }
+.workspace-choice[aria-current] { background: var(--accent-soft); color: var(--accent-ink); }
+.workspace-picker .dialog-footer { padding: 9px 12px; justify-content: flex-start; }
+.workspace-picker .dialog-footer button { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (max-height: 590px) {
+  .studio-sidebar { padding-top: 9px; }
+  .studio-sidebar .brand-row { margin-bottom: 7px; }
+  .studio-sidebar .folder-heading { margin-top: 8px; }
+  .primary-nav .route-button { padding-block: 4px; }
+  .studio-sidebar .session-search { margin-top: 4px; }
+  .studio-sidebar .footer-button { padding-block: 3px; }
+}
+
+#drawer-scrim { display: none; }
+@media (max-width: 560px) {
+  #app, #app.with-details, #app.sidebar-collapsed.with-details {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+    transition: none;
+  }
+  #sidebar {
+    position: fixed;
+    top: var(--titlebar-height);
+    inset-inline-start: 0;
+    bottom: 0;
+    width: min(285px, 84vw);
+    z-index: 21;
+    transition: none;
+  }
+  #app:not(.drawer-open) #sidebar { visibility: hidden; }
+  #app.drawer-open #sidebar { visibility: visible; opacity: 1; }
+  #app.drawer-open #drawer-scrim {
+    display: block;
+    position: fixed;
+    inset: var(--titlebar-height) 0 0;
+    width: 100%;
+    z-index: 20;
+    background: rgb(12 17 23 / 34%);
+    border: none;
+    border-radius: 0;
+  }
+  #app.with-details #details {
+    position: fixed;
+    z-index: 12;
+    inset: var(--titlebar-height) 0 0 auto;
+    width: min(var(--details-width),100%);
+  }
+}

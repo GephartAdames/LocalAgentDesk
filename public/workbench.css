@@ -1,0 +1,206 @@
+/* Shared by the three task pages in LocalAgentDesk. */
+:root {
+  --wb-titlebar-inset: 84px;
+  --wb-page-width: 1660px;
+  --wb-page-gutter: var(--studio-gutter);
+  --wb-radius: var(--radius-card);
+  color-scheme: light;
+}
+
+/* Resolve aliases on the themed body so dark values also reach each page's controls. */
+body {
+  --wb-canvas: var(--glass-window);
+  --wb-surface: var(--glass-surface);
+  --wb-sidebar: var(--glass-sidebar);
+  --wb-fg: var(--text);
+  --wb-muted: var(--text-2);
+  --wb-line: var(--line);
+  --wb-control: var(--glass-input);
+  --wb-hover: var(--hover);
+  --wb-accent: var(--accent-ink);
+  --wb-accent-soft: var(--accent-soft);
+  --wb-success: var(--ok-ink);
+  --wb-danger: var(--danger-ink);
+  --wb-warning: var(--warning-ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+:where(button, input, textarea, select, option) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+:where(button, select, input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--wb-accent);
+}
+
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 2px;
+}
+
+:where(code, pre, kbd) { font-family: var(--font-mono); }
+[hidden] { display: none !important; }
+
+.wb-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 55px;
+  padding: 8px var(--wb-page-gutter) 8px var(--wb-titlebar-inset);
+  border-bottom: 1px solid var(--wb-line);
+  background: var(--wb-sidebar);
+  -webkit-app-region: no-drag;
+}
+/* Electron 会让弹出菜单的全窗背景继承拖动区域，导致菜单外点击无法到达按钮。 */
+.wb-window-drag { flex: 1 1 auto; align-self: stretch; -webkit-app-region: drag; }
+.wb-nav-menu, .wb-nav-menu::backdrop { -webkit-app-region: no-drag; }
+.wb-nav-menu::backdrop { pointer-events: none; }
+.wb-nav, .wb-actions {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.wb-actions { margin-inline-start: auto; gap: 8px; }
+.wb-nav { gap: 14px; }
+.wb-brand {
+  color: var(--wb-fg);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.wb-brand:hover { text-decoration: underline; }
+.wb-brand::after {
+  content: "";
+  display: inline-block;
+  height: 16px;
+  margin-inline-start: 4px;
+  border-inline-end: 1px solid var(--wb-line);
+  vertical-align: middle;
+}
+.wb-nav .wb-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 6px;
+  background: var(--nav-selected-bg);
+  color: var(--nav-selected-text);
+  border: 0;
+  border-radius: 7px;
+  font: 600 var(--text-ui-caption)/20px var(--font-sans);
+  cursor: pointer;
+  anchor-name: --wb-page-nav;
+}
+.wb-nav-trigger::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid var(--wb-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.wb-nav .wb-nav-trigger:hover, .wb-nav:has(:popover-open) .wb-nav-trigger {
+  background: var(--accent-soft);
+}
+.wb-nav-menu {
+  position: fixed;
+  position-anchor: --wb-page-nav;
+  inset: auto;
+  top: 48px;
+  left: var(--wb-titlebar-inset);
+  top: anchor(bottom);
+  left: anchor(left);
+  min-width: 132px;
+  margin: 4px 0 0;
+  padding: 4px;
+  border: 1px solid var(--wb-line);
+  border-radius: var(--radius-control);
+  background: var(--wb-surface);
+  box-shadow: var(--shadow-floating);
+  color: var(--wb-fg);
+}
+.wb-nav-menu a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 4px;
+  color: var(--wb-muted);
+  font-size: var(--text-ui-caption);
+  line-height: 20px;
+  text-decoration: none;
+}
+.wb-nav-menu a:hover { background: var(--wb-hover); }
+.wb-primary, .wb-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--wb-control);
+  color: var(--wb-fg);
+  font: 500 var(--text-ui-caption)/1.5 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wb-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+.wb-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, #000); }
+.wb-secondary:hover:not(:disabled) { background: var(--wb-hover); }
+:is(.wb-primary, .wb-secondary):disabled { cursor: default; opacity: .55; }
+.wb-page {
+  width: 100%;
+  max-width: var(--wb-page-width);
+  margin-inline: auto;
+  padding: var(--wb-page-gutter);
+}
+.wb-page-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 40px;
+}
+.wb-page-head > button:last-child { margin-inline-start: auto; }
+.wb-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The native shell has a minimum window width of 640px. */
+@media (max-width: 639px) {
+  .wb-window-drag { display: none; }
+  :root { --wb-titlebar-inset: 12px; --wb-page-gutter: 12px; }
+  .wb-appbar {
+    anchor-name: --wb-mobile-bar;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-block: 6px;
+  }
+  /* 两行顶栏下方才是菜单的起点，第二行仍可直接操作。 */
+  .wb-nav-menu {
+    top: 85px;
+    top: anchor(--wb-mobile-bar bottom);
+    left: clamp(8px, anchor(left), calc(100vw - 140px));
+  }
+  .wb-actions { margin-inline-start: 0; justify-content: flex-end; flex-wrap: wrap; }
+  .wb-page { padding-block: 14px; }
+}

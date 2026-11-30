@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Local Agent Desk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23151517'/%3E%3Cpath d='M19 21h26v6H26v10h19v6H19z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/workspace-navigation.css">
+  <link rel="stylesheet" href="/workspace-inspector.css">
+  <link rel="stylesheet" href="/composer-studio.css">
+  <link rel="stylesheet" href="/chat-supervision.css">
+  <link rel="stylesheet" href="/chat-tool-cards.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div id="app" class="app-frame">
+    <div class="app-titlebar" data-window-drag>
+      <span class="titlebar-label">Local Agent Desk</span>
+    </div>
+    <button type="button" id="drawer-scrim" aria-label="关闭导航" tabindex="-1" hidden></button>
+    <aside id="sidebar" class="sidebar" aria-label="工作台侧栏">
+      <div class="sidebar-inner studio-sidebar">
+        <div class="brand-row" data-window-drag>
+          <a class="brand" href="#" aria-label="LocalAgentDesk 首页">
+            <span class="brand-mark" data-icon="terminal" aria-hidden="true"></span>
+            <span class="brand-name">LocalAgentDesk</span>
+          </a>
+          <button id="collapse-sidebar" class="icon-button" title="收起侧栏 (⌘B)" aria-label="收起侧栏" data-icon="panel"></button>
+        </div>
+
+        <nav class="primary-nav" aria-label="工作台导航">
+          <div class="chat-nav-row">
+            <button type="button" id="nav-chat" class="route-button" aria-current="page"><span data-icon="chat_bubble"></span>聊天</button>
+            <button type="button" id="new-chat" class="icon-button small" aria-label="新建会话" title="新建会话 (⌘N)" data-icon="add"></button>
+          </div>
+          <button type="button" id="nav-workspaces" class="route-button" aria-haspopup="dialog" aria-controls="workspace-picker"><span data-icon="folder_supervised"></span>工作区</button>
+        </nav>
+        <label class="session-search">
+          <span data-icon="search"></span>
+          <input id="session-search" type="search" placeholder="搜索会话" aria-label="搜索会话" aria-keyshortcuts="Meta+K Control+K">
+          <kbd aria-hidden="true">⌘K</kbd>
+        </label>
+
+        <div class="section-heading folder-heading">
+          <span>工作区文件夹</span>
+          <button id="add-workspace" class="icon-button small" title="添加工作区" aria-label="添加工作区" data-icon="add"></button>
+        </div>
+        <div class="sidebar-scroll">
+          <nav id="sessions" class="session-list" aria-label="工作区会话"></nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-tools">
+            <button id="agents-open" class="footer-button"><span data-icon="hub"></span><span>Agent 连接</span></button>
+            <a class="footer-button" href="/qa-loop.html"><span data-icon="fact_check"></span><span>任务监管</span></a>
+          </div>
+          <div class="footer-note">
+            <span class="footer-status" role="status" aria-label="本地引擎状态"><span id="sidebar-engine-dot" class="status-dot"></span><span id="sidebar-engine-label">连接中</span></span>
+            <div class="footer-settings">
+              <button type="button" id="nav-models" class="icon-button" aria-label="模型配置" title="模型配置" aria-haspopup="dialog" aria-controls="settings-dialog" data-icon="memory"></button>
+              <button type="button" id="settings-open" class="icon-button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="settings-dialog" data-icon="settings"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="center" aria-labelledby="conversation-title">
+      <h1 id="conversation-title" class="visually-hidden">新会话</h1>
+      <button id="expand-sidebar" aria-controls="sidebar" class="icon-button sidebar-opener" type="button" title="展开侧栏 (⌘B)" aria-label="展开侧栏" data-icon="panel" hidden></button>
+      <div id="chat-panes" class="chat-panes">
+        <section id="chat-supervisor" class="chat-supervisor" aria-labelledby="chat-supervisor-label" hidden>
+          <h2 id="chat-supervisor-label" class="chat-pane-label"><span class="chat-pane-icon" data-icon="shield" aria-hidden="true"></span>Codex 监督</h2>
+          <p id="chat-supervision-status" class="chat-supervision-status" role="status"></p>
+          <ol id="chat-supervision-events" class="chat-supervision-events" aria-label="当前会话的监督记录"></ol>
+        </section>
+        <div class="chat-executor">
+          <h2 id="chat-executor-label" class="chat-pane-label" hidden><span class="chat-pane-icon" data-icon="terminal" aria-hidden="true"></span>LocalAgent 执行</h2>
+          <section id="welcome" class="welcome conversation-welcome" aria-labelledby="welcome-heading">
+            <span class="studio-app-symbol" aria-hidden="true" data-icon="terminal"></span>
+            <h2 id="welcome-heading">想做什么？</h2>
+          </section>
+
+          <div id="messages-scroll" class="messages-scroll" hidden>
+            <div id="messages" class="messages" aria-live="polite"></div>
+            <div id="execution-tools" class="execution-tools" aria-label="实时工具活动" hidden></div>
+          </div>
+          <div id="permissions" class="permissions" aria-live="polite"></div>
+
+          <div id="composer-shell" class="composer-shell">
+            <div id="engine-notice" class="engine-notice" hidden></div>
+            <form id="composer" class="composer-card studio-composer">
+              <div class="composer-context" role="group" aria-label="任务上下文">
+                <button id="choose-workspace" class="context-chip workspace-context" type="button" title="选择工作区">
+                  <span aria-hidden="true" data-icon="folder"></span>
+                  <span id="workspace-label" class="chip-label">选择工作区</span>
+                  <span class="chip-chevron" aria-hidden="true" data-icon="expand_more"></span>
+                </button>
+                <span id="draft-attachment-summary" class="context-chip files-context" hidden>
+                  <span aria-hidden="true" data-icon="folder_supervised"></span>
+                  <span id="draft-attachment-count" class="chip-label"></span>
+                </span>
+                <button id="model-picker" class="context-chip model-context" type="button" title="配置模型服务">
+                  <span aria-hidden="true" data-icon="bolt"></span>
+                  <span id="model-picker-label" class="chip-label">配置模型</span>
+                  <span class="chip-chevron" aria-hidden="true" data-icon="expand_more"></span>
+                </button>
+                <span id="rea-label" class="rea-label" hidden>REA</span>
+                <button id="composer-supervision" class="composer-supervision" type="button" role="switch" aria-checked="false" aria-describedby="setting-supervision-hint" title="为所有普通聊天切换 Codex 逐步监督" disabled>
+                  <span>Codex 监督</span><span class="switch-track" aria-hidden="true"></span>
+                </button>
+              </div>
+              <input type="file" id="attachment-input" hidden multiple accept=".docx,.pdf,.md,.markdown,.txt,.png,.jpg,.jpeg,.webp">
+              <div id="attachment-size-error" role="status" hidden>本次附件内容超过 640 KiB，请移除部分文件后分批发送。</div>
+              <div id="draft-attachments" class="draft-attachments" aria-label="待发送附件" aria-live="polite" hidden></div>
+              <div class="composer-entry">
+                <button type="button" id="attach-files" class="entry-attachment" title="添加文件，也可拖入文件或粘贴截图" aria-label="添加附件" data-icon="attach_file"></button>
+                <textarea id="prompt" class="prompt" rows="3" placeholder="描述任务，或添加工程文件…" aria-label="输入任务"></textarea>
+                <button id="send" class="send-button" type="submit" title="发送 (Enter)" aria-label="发送任务" data-icon="arrow_upward"></button>
+                <button id="stop" class="stop-button" type="button" title="停止生成" aria-label="停止生成" hidden data-icon="stop"></button>
+              </div>
+            </form>
+            <div class="composer-caption" id="conversation-activity" hidden>
+              <span class="composer-keys"><kbd>Enter</kbd> 发送 <kbd>Shift + Enter</kbd> 换行</span>
+              <span class="caption-run"><span id="run-status" role="status">Agent 在本地执行</span><button id="toggle-details" type="button" class="activity-details" aria-controls="details" aria-expanded="false">执行详情</button></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="details" class="details" hidden>
+      <header class="details-header"><div><span data-icon="activity"></span><span>执行详情</span></div><button id="close-details" class="icon-button" aria-label="关闭详情" data-icon="close"></button></header>
+      <div class="details-tabs" role="tablist">
+        <button data-details-tab="tools" role="tab" aria-selected="true">工具活动 <span id="tool-count">0</span></button>
+        <button data-details-tab="workspace" role="tab" aria-selected="false">工作区</button>
+      </div>
+      <div id="tool-panel" class="detail-body"></div>
+      <div id="workspace-panel" class="detail-body" hidden></div>
+      <div class="details-footnote">审批由你决定，Agent 在本地执行。</div>
+    </aside>
+  </div>
+
+  <dialog id="workspace-picker" class="dialog workspace-picker" aria-labelledby="workspace-picker-title">
+    <header class="dialog-header">
+      <h2 id="workspace-picker-title">切换工作区</h2>
+      <button type="button" class="icon-button" data-close-dialog="workspace-picker" aria-label="关闭工作区列表" data-icon="close"></button>
+    </header>
+    <div class="workspace-choices" id="workspace-choices"></div>
+    <footer class="dialog-footer"><button type="button" id="picker-add" class="secondary-button"><span data-icon="create_new_folder"></span>添加工作区…</button></footer>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="reply-copy-dialog" class="dialog" aria-labelledby="reply-copy-heading">
+    <header class="dialog-header"><h2 id="reply-copy-heading">手动复制</h2><button type="button" class="icon-button" data-close-dialog="reply-copy-dialog" aria-label="关闭复制窗口" data-icon="close"></button></header>
+    <div class="dialog-content"><label class="form-field"><span>复制内容</span><textarea id="reply-copy-text" rows="7" readonly></textarea></label></div>
+    <footer class="dialog-footer">使用系统复制快捷键复制选中内容。</footer>
+  </dialog>
+
+  <dialog id="rename-session-dialog" class="dialog" aria-labelledby="rename-session-heading">
+    <form id="rename-session-form">
+      <header class="dialog-header"><h2 id="rename-session-heading">重命名会话</h2></header>
+      <div class="dialog-content">
+        <label class="form-field"><span>会话名称</span><input id="rename-session-title" required maxlength="120" autocomplete="off"></label>
+        <p id="rename-session-workspace" class="settings-notice"></p>
+        <p id="rename-session-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-footer">
+        <button type="button" class="secondary-button" data-close-dialog="rename-session-dialog">取消</button>
+        <button type="submit" class="primary-button">保存名称</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="delete-session-dialog" class="dialog" aria-labelledby="delete-session-heading" aria-describedby="delete-session-question delete-session-workspace">
+    <header class="dialog-header"><h2 id="delete-session-heading">删除会话</h2></header>
+    <div class="dialog-content">
+      <p id="delete-session-question"></p>
+      <p id="delete-session-workspace" class="settings-notice"></p>
+      <p id="delete-session-error" role="alert" hidden></p>
+    </div>
+    <footer class="dialog-footer">
+      <button type="button" class="secondary-button" data-close-dialog="delete-session-dialog" autofocus>取消</button>
+      <button type="button" class="secondary-button" id="confirm-delete-session">删除会话</button>
+    </footer>
+  </dialog>
+
+  <dialog id="agents-dialog" class="dialog agents-dialog">
+    <header class="dialog-header">
+      <div><h2>Agent 连接</h2><p>管理参与辅助审核的 Codex 桌面会话。</p></div>
+      <button class="icon-button" type="button" data-close-dialog="agents-dialog" aria-label="关闭 Agent 连接" data-icon="close"></button>
+    </header>
+    <div class="dialog-content" id="agents-content">
+      <section class="agents-section" aria-label="Agent 列表">
+        <div class="settings-section-heading"><h3>Agent 配置</h3><button id="agents-add" class="secondary-button" type="button" aria-controls="agents-add-form" aria-expanded="false">添加审核会话</button></div>
+        <p id="agents-list-status" class="settings-notice" role="status"></p>
+        <div id="agents-profile-list" class="agents-profile-list"></div>
+      </section>
+      <form id="agents-add-form" class="agents-add-form" hidden>
+        <h3 class="agents-form-title">添加审核会话</h3>
+        <label class="form-field"><span>名称</span><input id="agents-add-name" maxlength="80" required></label>
+        <label class="form-field"><span>桌面会话 UUID</span><input id="agents-add-thread" required maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="agents-thread-hint"></label>
+        <p class="settings-notice" id="agents-thread-hint">填写既有 Codex 桌面会话的 UUID。保存后可核对本机的会话记录。</p>
+        <div class="model-test-row"><button id="agents-add-submit" class="primary-button" type="submit">保存配置</button><span id="agents-add-status" class="model-test-status" role="status"></span></div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog settings-dialog">
+    <form id="settings-form">
+      <header class="dialog-header">
+        <div><h2>工作台设置</h2><p>管理本地运行环境、模型服务与外观。</p></div>
+        <button class="icon-button" type="button" data-close-dialog="settings-dialog" aria-label="关闭设置" data-icon="close"></button>
+      </header>
+      <div class="dialog-content">
+        <section class="model-service" aria-labelledby="model-service-heading">
+          <div class="settings-section-heading"><h3 id="model-service-heading">模型服务</h3><span>OpenAI · Anthropic 兼容接口</span></div>
+          <div id="custom-model-fields">
+            <label class="form-field"><span>API 协议</span><select id="setting-api-backend" name="apiBackend"><option value="chat_completions">OpenAI Chat Completions</option><option value="anthropic_messages">Anthropic Messages</option></select><small id="api-backend-hint">OpenAI 兼容口通常以 /v1 结尾；Anthropic Messages 一般为服务根地址（如 https://api.anthropic.com）。</small></label>
+            <label class="form-field"><span>接口地址 / Base URL</span><input id="setting-base-url" name="baseUrl" type="url" placeholder="https://你的模型服务/v1" autocomplete="off" spellcheck="false"><small id="provider-hint">按所选协议填写 Base URL；Ollama / LM Studio 可手填本机地址（如 http://127.0.0.1:11434/v1）并选 Chat Completions。</small></label>
+            <label class="form-field"><span>模型 ID</span><input id="setting-model" name="model" list="available-models" placeholder="填写服务端提供的模型 ID" autocomplete="off" spellcheck="false"><datalist id="available-models"></datalist><small>测试连接可获取模型列表；也可以直接填写。</small></label>
+            <label class="toggle-field"><div><strong id="setting-image-label">多模态模型</strong><small id="setting-image-hint">勾选后，由此模型直接识别发送的图片。</small></div><input id="setting-image-input" type="checkbox" aria-labelledby="setting-image-label" aria-describedby="setting-image-hint"></label>
+            <label class="form-field api-key-field"><span class="field-label-row"><span>API Key <span class="optional-label">可选</span></span><button id="clear-api-key" class="text-button" type="button" hidden>清除已保存密钥</button></span><input id="setting-api-key" name="modelServiceKey" type="password" placeholder="本地服务通常不需要密钥" autocomplete="off" spellcheck="false"><small id="api-key-hint">密钥不会回显；存储方式取决于当前运行环境。</small></label>
+            <details id="model-advanced" class="model-advanced"><summary>高级设置</summary><div class="advanced-fields"><label class="form-field"><span>上下文窗口</span><input id="setting-context-window" name="contextWindow" type="number" min="1024" max="4000000" step="1" value="32768"><small>填写服务端支持的 token 数量。</small></label></div></details>
+            <div class="model-test-row"><button id="test-model" class="secondary-button" type="button">测试连接</button><span id="model-test-status" class="model-test-status" role="status" aria-live="polite">仅检查服务及模型列表，不运行推理。</span></div>
+          </div>
+          <p id="model-form-error" class="model-form-error" role="alert" hidden></p>
+        </section>
+
+        <section class="settings-engine"><div class="engine-status-row"><span id="settings-engine-dot" class="status-dot"></span><strong id="settings-engine-status">本地 Agent</strong><code id="settings-engine-version"></code></div><p id="settings-engine-message"></p></section>
+
+        <section class="settings-general" aria-label="运行与外观">
+          <label class="form-field"><span>默认工作目录</span><div class="input-action"><input id="setting-cwd" name="cwd" placeholder="/Users/example/项目" autocomplete="off"><button id="settings-browse" type="button" class="secondary-button">选择</button></div></label>
+          <label class="form-field"><span>外观</span><select id="setting-theme" name="theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+          <label class="toggle-field"><div><strong id="setting-supervision-label">Codex 逐步监督</strong><small id="setting-supervision-hint">本轮问题、近期对话、工具名称与参数、执行结果和最终答复将发送给 Codex，产生额外审核用量。最终答复通过审核后显示。</small></div><input id="setting-supervision" type="checkbox" role="switch" aria-labelledby="setting-supervision-label" aria-describedby="setting-supervision-hint"></label>
+          <label class="toggle-field"><div><strong>REA 逆向分析工具</strong><small>此版本尚未接入 REA MCP 服务。</small></div><input id="setting-rea" type="checkbox" role="switch" disabled title="REA 尚未接入"></label>
+          <p class="settings-notice">工作目录、会话及配置均保存在本地。原始界面样式的许可说明见 <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">第三方说明</a>。</p>
+        </section>
+      </div>
+      <footer class="dialog-footer"><button type="button" class="secondary-button" data-close-dialog="settings-dialog">取消</button><button id="save-settings" class="primary-button" type="submit">保存设置</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="workspace-dialog" class="dialog workspace-dialog">
+    <form id="workspace-form">
+      <header class="dialog-header"><div><h2>添加工作区</h2></div><button type="button" class="icon-button" data-close-dialog="workspace-dialog" aria-label="关闭" data-icon="close"></button></header>
+      <div class="dialog-content"><label class="form-field"><span>文件夹绝对路径</span><input id="workspace-path" placeholder="/Users/example/项目" required autocomplete="off"></label><p class="settings-notice">添加后可在侧栏打开已有会话，或在该目录新建会话。</p></div>
+      <footer class="dialog-footer"><button type="button" class="secondary-button" data-close-dialog="workspace-dialog">取消</button><button type="submit" class="primary-button">添加工作区</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

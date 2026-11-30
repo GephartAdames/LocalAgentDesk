@@ -1,0 +1,49 @@
+{
+  "name": "@localagent/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/entry.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "test:all": "node scripts/run-regressions.mjs",
+    "test:e2e": "tsx test/runtime-e2e.ts && pnpm test:langgraph",
+    "build:shell": "esbuild src/entry.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/entry-bundle.mjs --metafile=dist/desktop-inputs.json",
+    "test:protocol": "tsx test/settings-protocol.ts",
+    "test:chat-supervision": "tsx test/chat-supervision-ipc-e2e.ts && tsx test/browser-conversation-e2e.ts && tsx test/chat-supervision-runtime-e2e.ts",
+    "test:chat-supervision:codex": "tsx test/chat-supervision-runtime-e2e.ts --real-codex",
+    "test:models:e2e": "tsx test/model-configuration-e2e.ts",
+    "test:runner": "tsx test/runner-regression.ts",
+    "test:workbench-shell": "tsx test/browser-workbench-shell-e2e.ts && tsx test/browser-home-task-style-e2e.ts",
+    "test:runner:e2e": "tsx test/runner-e2e.ts",
+    "test:qa-loop": "tsx test/qa-task-routing-e2e.ts && tsx test/qa-task-supervision-e2e.ts && tsx test/qa-task-python-e2e.ts && tsx test/qa-loop-e2e.ts && tsx test/qa-loop-history-e2e.ts && tsx test/qa-requirement-design-e2e.ts && tsx test/qa-case-execution-e2e.ts && tsx test/qa-api-admission-e2e.ts && tsx test/qa-api-regression-batch-e2e.ts && tsx test/qa-reviewed-api-design-e2e.ts && tsx test/qa-reviewed-api-plan-e2e.ts && tsx test/qa-reviewed-api-order-e2e.ts && tsx test/qa-reviewed-browser-plan-e2e.ts && tsx test/qa-browser-admission-e2e.ts && tsx test/qa-ranking-workbench-e2e.ts && tsx test/browser-qa-case-api-e2e.ts && tsx test/qa-case-report-e2e.ts && tsx test/browser-qa-case-execution-e2e.ts && tsx test/qa-loop-codex-e2e.ts && tsx test/qa-turn-activity-e2e.ts && tsx test/qa-loop-upload-e2e.ts && tsx test/qa-loop-stream-e2e.ts && tsx test/browser-qa-loop-e2e.ts && tsx test/qa-issue-tracker-e2e.ts && tsx test/qa-sort-repair-e2e.ts && tsx test/qa-issue-repair-git-e2e.ts && tsx test/browser-qa-issue-e2e.ts && tsx test/qa-issue-workbench-e2e.ts",
+    "order-app": "tsx test/fixtures/order-app/server.ts",
+    "test:runner:faults": "tsx test/runner-faults.ts",
+    "test:runner:mobile": "tsx test/runner-mobile.ts",
+    "test:langgraph": "tsx test/local-graph-workbench-e2e.ts && tsx test/local-graph-crash-tools-e2e.ts && tsx test/local-graph-small-window-e2e.ts && tsx test/local-graph-session-context-e2e.ts && tsx test/local-graph-plan-e2e.ts && tsx test/local-graph-skill-e2e.ts && tsx test/local-graph-explore-e2e.ts && tsx test/local-graph-instructions-e2e.ts && tsx test/local-graph-model-e2e.ts && tsx test/local-graph-read-image-e2e.ts && tsx test/local-graph-binding-e2e.ts && tsx test/local-graph-turn-e2e.ts && tsx test/local-graph-legacy-e2e.ts && tsx test/local-graph-privacy-e2e.ts && tsx test/local-graph-privacy-e2e.ts --host-tracing && tsx test/graph-desktop-e2e.ts",
+    "package:desktop": "pnpm build:shell && node scripts/package-desktop.mjs"
+  },
+  "dependencies": {
+    "@langchain/core": "1.5.1",
+    "@langchain/langgraph": "1.7.5",
+    "acorn": "8.16.0",
+    "eventsource-parser": "3.1.0",
+    "langsmith": "0.14.0",
+    "marked": "16.4.2",
+    "yaml": "2.9.0",
+    "zod": "4.6.5",
+    "playwright-core": "1.59.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "tsx": "^4.19.4",
+    "typescript": "^6.0.2",
+    "esbuild": "0.25.12",
+    "oxlint": "1.57.0"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

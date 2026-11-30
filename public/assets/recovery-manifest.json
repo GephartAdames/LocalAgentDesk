@@ -1,0 +1,324 @@
+[
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 27,
+    "variable": "css$3",
+    "bytes": 850
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1133,
+    "variable": "css$2",
+    "bytes": 2000
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1157,
+    "variable": "css$1",
+    "bytes": 39
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1297,
+    "variable": "css",
+    "bytes": 102
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1407,
+    "variable": "base_css_default",
+    "bytes": 1249
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1410,
+    "variable": "corner_shape_css_default",
+    "bytes": 141
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1413,
+    "variable": "design_platform_css_default",
+    "bytes": 19081
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1416,
+    "variable": "focus_css_default",
+    "bytes": 298
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1419,
+    "variable": "onboarding_css_default",
+    "bytes": 869
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1422,
+    "variable": "scrollbar_css_default",
+    "bytes": 838
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1425,
+    "variable": "gradient_shadow_text_css_default",
+    "bytes": 12175
+  },
+  {
+    "package": "dsh-client-ui-theme",
+    "source": "lib/client.js",
+    "line": 1428,
+    "variable": "shiki_css_default",
+    "bytes": 705
+  },
+  {
+    "package": "dsh-client-ui-layout",
+    "source": "lib/client.js",
+    "line": 73,
+    "variable": "css",
+    "bytes": 4050
+  },
+  {
+    "package": "dsh-client-ui-sidebar",
+    "source": "lib/client.js",
+    "line": 33,
+    "variable": "css$1",
+    "bytes": 371
+  },
+  {
+    "package": "dsh-client-ui-sidebar",
+    "source": "lib/client.js",
+    "line": 115,
+    "variable": "css",
+    "bytes": 9566
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 4164,
+    "variable": "css$9",
+    "bytes": 146
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 13585,
+    "variable": "css$8",
+    "bytes": 394
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 13603,
+    "variable": "css$7",
+    "bytes": 503
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 16832,
+    "variable": "css$6",
+    "bytes": 3924
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 17287,
+    "variable": "css$5",
+    "bytes": 802
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 17384,
+    "variable": "css$4",
+    "bytes": 7505
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 17642,
+    "variable": "css$3",
+    "bytes": 2942
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 18652,
+    "variable": "css$2",
+    "bytes": 2407
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 18901,
+    "variable": "css$1",
+    "bytes": 5894
+  },
+  {
+    "package": "dsh-client-ui-conversation",
+    "source": "lib/client.js",
+    "line": 19372,
+    "variable": "css",
+    "bytes": 1937
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 192,
+    "variable": "css$17",
+    "bytes": 3576
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 2679,
+    "variable": "css$16",
+    "bytes": 34770
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 4015,
+    "variable": "css$15",
+    "bytes": 2414
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 4272,
+    "variable": "css$14",
+    "bytes": 6270
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 4379,
+    "variable": "css$13",
+    "bytes": 1918
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 4936,
+    "variable": "css$12",
+    "bytes": 1166
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 5151,
+    "variable": "css$11",
+    "bytes": 2271
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 5581,
+    "variable": "css$10",
+    "bytes": 116
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 6130,
+    "variable": "css$9",
+    "bytes": 1159
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 6253,
+    "variable": "css$8",
+    "bytes": 1018
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 6417,
+    "variable": "css$7",
+    "bytes": 851
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 6634,
+    "variable": "css$6",
+    "bytes": 1007
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 6831,
+    "variable": "css$5",
+    "bytes": 1083
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 6847,
+    "variable": "css$4",
+    "bytes": 1324
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 6972,
+    "variable": "css$3",
+    "bytes": 105
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 7106,
+    "variable": "css$2",
+    "bytes": 1250
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 7406,
+    "variable": "css$1",
+    "bytes": 848
+  },
+  {
+    "package": "dsh-client-ui-chat",
+    "source": "lib/client.js",
+    "line": 12780,
+    "variable": "css",
+    "bytes": 795
+  },
+  {
+    "package": "dsh-client-ui-sidebar-right",
+    "source": "lib/client.js",
+    "line": 354,
+    "variable": "css$2",
+    "bytes": 1699
+  },
+  {
+    "package": "dsh-client-ui-sidebar-right",
+    "source": "lib/client.js",
+    "line": 656,
+    "variable": "css$1",
+    "bytes": 161
+  },
+  {
+    "package": "dsh-client-ui-sidebar-right",
+    "source": "lib/client.js",
+    "line": 1258,
+    "variable": "css",
+    "bytes": 2691
+  }
+]

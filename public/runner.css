@@ -1,0 +1,239 @@
+.runner :is(h2, h3, p) { margin: 0; }
+.runner .hidden { display: none !important; }
+
+.runner :is(.form-actions, .review-actions, .tabs) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.runner .view-tabs {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.runner main {
+  display: grid;
+  gap: 16px;
+}
+.runner main > section {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 24px);
+  background: var(--wb-surface);
+  border: 1px solid var(--wb-line);
+  border-radius: var(--wb-radius);
+}
+.runner section:is([data-view="new"], [data-view="config"]) form {
+  max-width: 940px;
+}
+.runner section h2 {
+  margin-bottom: 18px;
+  font-size: var(--text-ui-xl);
+  line-height: 1.4;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.runner h3, .runner .review-panel h2 {
+  font-size: var(--text-ui-lg);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.runner form + h2, .runner .form-group, .runner .review-panel, .runner #config-lists {
+  margin-top: 22px;
+  border-top: 1px solid var(--wb-line);
+  padding-top: 18px;
+}
+.runner .row, .runner .permissions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr));
+  gap: 0 18px;
+  align-items: start;
+}
+.runner .row > *, .runner .permissions-grid > * { min-width: 0; }
+.runner label {
+  display: block;
+  margin-block: 12px 5px;
+  color: var(--wb-fg);
+  font-size: var(--text-ui-base);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.runner form > label:first-child { margin-top: 0; }
+.runner :is(input, select, textarea), .runner main button {
+  font: inherit;
+  color: var(--wb-fg);
+}
+.runner input, .runner select, .runner textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--wb-line);
+  border-radius: var(--radius-control);
+  background: var(--wb-control);
+}
+.runner textarea { min-height: 68px; resize: vertical; }
+.runner ::placeholder { color: var(--wb-muted); opacity: 1; }
+.runner select[multiple] {
+  padding: 3px;
+  overflow: auto;
+}
+.runner select[multiple] option { padding: 3px 7px; border-radius: 3px; }
+.runner select[multiple] option:checked {
+  color: var(--wb-accent);
+  background: var(--wb-accent-soft);
+}
+.runner :is(input, select, textarea):focus-visible {
+  outline-offset: 1px;
+}
+.runner main button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+.runner button:disabled { opacity: 0.5; cursor: default; }
+.runner .view-tabs button, .runner .tabs button {
+  color: var(--wb-muted);
+  font-size: var(--text-ui-base);
+}
+.runner .view-tabs button { padding-inline: 14px; }
+.runner .view-tabs button[aria-selected="true"], .runner .tabs button[aria-selected="true"] {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.runner button.ghost {
+  border-color: var(--wb-line);
+  background: var(--wb-control);
+}
+.runner main button:not(.primary):enabled:hover {
+  background: var(--wb-hover);
+  color: var(--wb-fg);
+}
+.runner button.primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  padding: 6px 15px;
+  font-weight: 500;
+}
+.runner button.primary:enabled:hover { filter: brightness(1.08); }
+.runner main a { color: var(--wb-accent); text-underline-offset: 3px; }
+.runner .form-actions { margin-top: 18px; gap: 8px 12px; }
+.runner .hint, .runner .dim {
+  color: var(--wb-muted);
+  font-size: var(--text-ui-caption);
+  overflow-wrap: anywhere;
+}
+.runner .hint { margin-top: 5px; }
+.runner .form-actions .hint { margin: 0; }
+.runner .hint:empty { display: none; }
+.runner .list { display: grid; gap: 6px; }
+.runner .item {
+  padding: 10px 12px;
+  border: 1px solid var(--wb-line);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.runner .item[data-task] { cursor: pointer; }
+.runner .item[data-task]:hover { background: var(--wb-hover); }
+.runner .item[aria-current="true"] { background: var(--wb-accent-soft); }
+.runner .item .title { font-size: var(--text-ui-base); font-weight: 600; }
+.runner .item > * + * { margin-top: 4px; }
+.runner #interactions .item + .item { margin-top: 8px; }
+.runner #interactions .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.runner #interactions input { flex: 1 1 200px; }
+.runner .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr));
+  gap: 8px;
+  margin-block: 15px 10px;
+}
+.runner .metric {
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--wb-sidebar);
+}
+.runner .metric b {
+  display: block;
+  font-size: var(--text-ui-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.runner .badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 20px;
+  color: var(--wb-muted);
+  background: var(--wb-hover);
+  font-size: var(--text-ui-sm);
+  font-weight: 500;
+}
+.runner .badge.passed { color: var(--wb-success); }
+.runner .badge.failed { color: var(--wb-danger); }
+.runner :is(.badge.blocked, .badge.unknown) { color: var(--wb-warning); }
+.runner :is(.badge.running, .badge.waiting_review, .badge.waiting_human, .badge.queued) {
+  background: var(--wb-accent-soft);
+  color: var(--wb-accent);
+}
+.runner .review-panel { overflow-wrap: anywhere; }
+.runner .review-panel > * + * { margin-top: 6px; }
+.runner .review-panel h2 { margin-bottom: 8px; }
+.runner .review-actions { margin-block: 12px 4px; gap: 10px; }
+.runner .tabs { margin-bottom: 12px; gap: 4px; }
+.runner div[id^="tab-"], .runner #config-lists { overflow-x: auto; }
+.runner table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui-base);
+  overflow-wrap: anywhere;
+}
+.runner th, .runner td {
+  border-bottom: 1px solid var(--wb-line);
+  padding: 8px 10px;
+  text-align: start;
+  vertical-align: top;
+}
+.runner th { font-weight: 500; background: var(--wb-sidebar); }
+.runner code, .runner pre, .runner #task-materialPaths {
+  font: var(--text-ui-caption)/1.55 var(--font-mono);
+}
+.runner pre {
+  max-height: 280px;
+  overflow: auto;
+  padding: 10px 12px;
+  background: var(--wb-sidebar);
+  border-radius: var(--radius-control);
+}
+.runner #toast {
+  position: fixed;
+  z-index: 6;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  border-radius: var(--radius-control);
+  padding: 8px 14px;
+  background: var(--wb-fg);
+  color: var(--wb-surface);
+  opacity: 0;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.runner #toast.show { opacity: 1; }
+
+@media (max-width: 640px) {
+  .runner table { min-width: 430px; }
+  .runner input, .runner select, .runner textarea {
+    font-size: var(--text-mobile-input-safe, var(--text-ui-lg));
+  }
+}

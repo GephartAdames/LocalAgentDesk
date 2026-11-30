@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>任务监管 · LocalAgentDesk</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/workbench.css" />
+    <link rel="stylesheet" href="/qa-loop.css" />
+    <script type="module" src="/workbench-shell.js"></script>
+    <script type="module" src="/qa-loop.js"></script>
+  </head>
+  <body>
+    <header class="wb-appbar">
+      <nav class="wb-nav" aria-label="工作台导航" data-page="supervision">
+        <a href="/" class="wb-brand" aria-label="LocalAgentDesk 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="studio-glyph" focusable="false"><use href="/assets/material-symbols.svg#terminal"></use></svg>
+          </span>
+          <span>LocalAgentDesk</span>
+        </a>
+      </nav>
+      <div class="wb-actions">
+        <button id="new-run" class="wb-primary">
+          <span aria-hidden="true">＋</span> 新建任务
+        </button>
+      </div>
+    </header>
+    <main class="wb-page">
+      <div class="wb-page-head run-head">
+        <div class="run-name">
+          <h1 id="title" class="wb-title">任务监管</h1>
+          <span id="status" class="badge">等待任务</span>
+        </div>
+        <div class="history">
+          <select id="runs" aria-label="选择任务">
+            <option value="">选择任务</option></select
+          ><button id="reload" title="刷新任务列表" aria-label="刷新任务列表">↻</button>
+        </div>
+      </div>
+      <p id="list-error" role="alert" hidden></p>
+      <p id="detail-error" role="alert" hidden></p>
+      <button type="button" id="retry" hidden>重连当前任务</button>
+      <div class="broadcast-bar">
+        <div class="state-line">
+          <span aria-hidden="true" class="signal" id="signal"></span
+          ><span id="stream-status" role="status">等待开启直播</span
+          ><span class="divider" aria-hidden="true">/</span
+          ><span id="stage">等待任务</span>
+        </div>
+        <button id="follow" type="button" aria-pressed="true" disabled>
+          暂停跟随
+        </button>
+      </div>
+      <p id="run-error" class="notice" role="status" hidden></p>
+      <div class="consoles">
+        <section class="console reviewer" aria-labelledby="review-title">
+          <header class="lane-head">
+            <span class="monogram" aria-hidden="true">C</span>
+            <div>
+              <h2 id="review-title">Codex 监督</h2>
+              <p id="review-scope">执行指导与结果审核</p>
+            </div>
+          </header>
+          <div class="terminal">
+            <div class="terminal-head">
+              <span class="lane-dot" aria-hidden="true"></span><span id="review-output-label">指导与审核输出</span>
+              <span class="lane-status" id="codex-empty">等待审核输出</span>
+            </div>
+            <div
+              class="scrollport"
+              id="codex-port"
+              tabindex="0"
+              role="region"
+              aria-label="Codex 指导与审核输出"
+            >
+              <div id="codex-output"></div>
+            </div>
+          </div>
+        </section>
+        <section class="console executor" aria-labelledby="executor-title">
+          <header class="lane-head">
+            <span class="monogram" aria-hidden="true">Z</span>
+            <div>
+              <h2 id="executor-title">LocalAgent 执行</h2>
+              <p id="executor-scope">任务执行与修订</p>
+            </div>
+          </header>
+          <div class="terminal">
+            <div class="terminal-head">
+              <span class="lane-dot" aria-hidden="true"></span><span id="executor-output-label">执行输出</span>
+              <span class="lane-status" id="executor-empty">等待执行输出</span>
+            </div>
+            <div
+              class="scrollport"
+              id="executor-port"
+              tabindex="0"
+              role="region"
+              aria-label="LocalAgent 执行输出"
+            >
+              <div id="executor-output"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="report" hidden aria-label="运行报告">
+        <div class="report-header">
+          <h2 id="report-title">任务结果</h2>
+          <div class="case-controls"><span id="counts"></span>
+            <a id="case-export" class="wb-secondary" download hidden>导出报告</a>
+          </div>
+        </div>
+        <pre id="deliverable" hidden></pre>
+        <details id="actual-execution" hidden>
+          <summary></summary>
+          <div id="execution-transcript"></div>
+        </details>
+        <p id="case-readonly" role="status" hidden></p>
+        <div id="design-results" hidden></div>
+        <div id="execution-results" class="evidence-grid">
+          <section>
+            <h3>测试结果</h3>
+            <div id="evidence-list"></div>
+          </section>
+          <section>
+            <h3>Bug 记录</h3>
+            <div id="bugs"></div>
+          </section>
+        </div>
+        <details>
+          <summary id="requirement-summary">本轮任务</summary>
+          <p id="requirement"></p>
+          <div id="cases"></div>
+        </details>
+        <details>
+          <summary>控制器运行记录</summary>
+          <div id="system-output"></div>
+        </details>
+      </section>
+    </main>
+    <dialog id="case-editor" aria-labelledby="case-editor-title">
+      <form id="case-form">
+        <h2 id="case-editor-title">登记实测</h2>
+        <p id="case-editor-name"></p>
+        <fieldset id="case-fields">
+          <label>环境<input name="environment" maxlength="200" required /></label>
+          <label>构建版本<input name="build" maxlength="200" required /></label>
+          <label>实测结论<select name="outcome" required>
+            <option value="">选择实测结论</option>
+            <option value="passed">通过</option><option value="failed">失败</option><option value="blocked">受阻</option>
+          </select></label>
+          <label>实际结果<textarea name="actual" maxlength="8000" rows="2" required></textarea></label>
+          <label>证据<textarea name="evidence" maxlength="8000" rows="2" placeholder="填写运行记录编号、日志位置或关键输出" required></textarea></label>
+        </fieldset>
+        <p id="case-base"></p>
+        <p id="case-error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="case-cancel" type="button">取消</button>
+          <button id="case-submit" class="wb-primary" type="submit">保存记录</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="case-api-editor" aria-labelledby="case-api-title">
+      <form id="case-api-form">
+        <h2 id="case-api-title">运行 API</h2>
+        <p id="case-api-name"></p>
+        <ol id="case-api-plan" aria-label="已复核的 API 步骤与断言"></ol>
+        <fieldset id="case-api-fields">
+          <div><label for="case-api-env">测试环境</label><select id="case-api-env" name="environmentId" required></select></div>
+          <div id="case-browser-account-field" hidden><label for="case-browser-account">测试账号</label><select id="case-browser-account" name="accountId" disabled required></select></div>
+          <label>构建版本<input name="build" maxlength="200" required /></label>
+        </fieldset>
+        <fieldset id="case-api-related" aria-describedby="case-api-limit" hidden>
+          <legend>同时回归</legend>
+          <small id="case-api-limit" hidden>最多可另选 7 条用例</small>
+          <div id="case-api-choices"></div>
+        </fieldset>
+        <p id="case-api-status" role="status"></p>
+        <p id="case-api-base" hidden></p>
+        <p id="case-api-error" role="alert" hidden></p>
+        <a id="case-api-config" href="/runner.html?view=config#env-form" hidden>配置测试环境</a>
+        <div class="actions">
+          <button id="case-api-cancel" type="button">取消</button>
+          <button id="case-api-submit" class="wb-primary" type="submit" disabled>开始运行</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="case-screenshot" aria-labelledby="case-screenshot-title">
+      <h2 id="case-screenshot-title">实测截图</h2>
+      <p id="case-screenshot-name"></p>
+      <img id="case-screenshot-image" alt="受测网页的表格截图" />
+      <p id="case-screenshot-error" role="alert" hidden>无法读取这条记录的截图。</p>
+      <form method="dialog" class="actions"><button>关闭</button></form>
+    </dialog>
+    <dialog id="case-issue" aria-labelledby="issue-title">
+      <h2 id="issue-title">本地缺陷单</h2>
+      <section id="issue-body"></section>
+      <p id="issue-progress" role="status" hidden></p>
+      <p id="issue-error" role="alert" hidden></p>
+      <form method="dialog" class="actions">
+        <button id="issue-refresh" type="button" hidden>重新读取</button>
+        <button id="issue-repair" type="button" class="wb-primary" hidden>修复并回归</button>
+        <button>关闭</button>
+      </form>
+    </dialog>
+    <dialog id="composer" aria-labelledby="dialog-title">
+      <form id="create-form">
+        <h2 id="dialog-title">新建任务</h2>
+        <label for="task-name">任务名称</label
+        ><input id="task-name" name="title" required />
+        <div class="requirement-label">
+          <label id="source-label" for="task-requirement">任务指令</label
+          ><label class="file-button" title="支持 Word（.docx）、Markdown 和 TXT"
+            ><span id="file-action">选择文档</span><input
+              type="file"
+              id="file"
+              accept=".docx,.txt,.md,.markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
+              aria-label="选择文档"
+          /></label>
+        </div>
+        <div id="document-row" hidden>
+          <span id="document-summary" role="status"></span>
+          <button id="remove-document" type="button" aria-label="移除文档">移除</button>
+        </div>
+        <textarea
+          id="task-requirement"
+          name="requirement"
+          rows="5"
+          required
+        ></textarea>
+        <p id="create-error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="cancel" type="button">取消</button
+          ><button id="submit" class="wb-primary" type="submit">开始运行</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
